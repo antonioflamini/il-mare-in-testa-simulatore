@@ -505,7 +505,9 @@ main#view>*{zoom:var(--zoom,1)}
     <a href="#colreg" data-v="colreg">COLREG</a>
     <a href="#lezioni" data-v="lezioni">Lezioni</a>
     <a href="#numeri" data-v="numeri">Schede</a>
+    <a href="#glossario" data-v="glossario">Glossario</a>
     <a href="#strumenti" data-v="strumenti">Strumenti</a>
+    <a href="#giochi" data-v="giochi">Giochi</a>
     <a href="#figure" data-v="figure">Figure</a>
     <a href="#gemelle" data-v="gemelle">Gemelle</a>
     <a href="#cerca" data-v="cerca">Cerca</a>
@@ -712,6 +714,428 @@ function confirmBox(title,text,okLabel,onOk,danger){
 /* ---------- router ---------- */
 let EXAM=null, SESS=null, timerI=null, studyBank='base', statBank='base', query='';
 const VIEWS={esame:viewHome,studio:viewStudy,errori:viewErrors,figure:viewFigures,colreg:viewColreg,gemelle:viewTwins,cerca:viewSearch,statistiche:viewStats,info:viewInfo,strumenti:viewTools,revisione:viewReview,numeri:viewNumbers,stampa:()=>{ if(!PRINT) prBuild(); viewPrint(); }};
+/* ================= GLOSSARIO · BANDIERE · ESTINTORI · ROTTA · GIOCHI (dicembre 2026) ================= */
+/* Glossario: [termine, definizione, rimando "vol-cap", chiavi di ricerca nei quiz separate da | ('-' = nessun collegamento)] */
+const GL=[
+['Abbattuta (strambata)','Cambio di mure con la poppa al vento: il boma passa da un lato all’altro di colpo. Si controlla cazzando la randa prima che il vento la prenda dall’altra parte.','1-12','abbattut|strambat'],
+['Abbrivio','Il moto che la barca conserva per inerzia dopo aver fermato motore o vele. Si sfrutta per ormeggiare, prendere un gavitello o recuperare una persona caduta in mare.','1-13','abbrivio'],
+['Acque sicure (segnale)','Segnale a strisce verticali rosse e bianche con miraglio a sfera rossa: intorno l’acqua è navigabile. Si trova spesso all’imbocco di un canale o al centro di un passaggio.','1-5','acque sicure'],
+['Afforcare','Dare fondo a due ancore, in modo da ridurre il brandeggio e aumentare la tenuta.','1-13','afforc'],
+['AIS','Sistema di identificazione automatica: trasmette via VHF nome, posizione, rotta e velocità dell’unità e mostra quelli delle unità vicine.','1-18','ais'],
+['Allineamento','Due punti cospicui visti uno dietro l’altro: la barca si trova sulla retta che li unisce. È un luogo di posizione molto preciso.','1-8','allineament'],
+['Ancora','Attrezzo che fa presa sul fondo. A bordo dei diportisti si trovano soprattutto ancore a vomere (CQR, Delta), Bruce, a piastre (Danforth) e ammiragliato.','1-13','ancora|ancore'],
+['Andatura','La direzione della barca rispetto al vento: bolina, traverso, lasco, gran lasco, poppa.','1-12','andatur'],
+['Anodi (zinchi)','Pezzi di zinco fissati alle parti metalliche immerse: si consumano al posto loro e le proteggono dalla corrosione galvanica. Si sostituiscono quando sono consumati.','1-11','anod|zinc'],
+['Anticiclone','Area di alta pressione: tempo in genere stabile e venti deboli, che nel nostro emisfero girano in senso orario.','1-9','anticiclon|alta pressione'],
+['Appennellare','Calare un’ancora più piccola (o un peso) lungo la catena della prima, per aumentarne la tenuta.','1-13','appennell'],
+['Autonomia','La distanza che si può percorrere con il carburante a bordo. Nei problemi d’esame il carburante si calcola come consumo orario × tempo × 1,3, cioè con il 30% di riserva.','1-11','autonomia'],
+['Avvisi ai naviganti','Pubblicazione che aggiorna carte nautiche, portolani ed elenco dei fari con le variazioni intervenute.','1-18','avvisi ai naviganti'],
+['Avvolgifiocco','Sistema che arrotola il fiocco attorno allo strallo: permette di ridurlo o riporlo senza andare a prua.','1-12','avvolgi'],
+['Baricentro','Il punto in cui si considera applicato tutto il peso della barca (G). Più è basso, più la barca è stabile.','1-1','baricentr'],
+['Barometro','Strumento che misura la pressione atmosferica. Più della lettura conta la tendenza: un calo rapido annuncia peggioramento.','1-9','barometr'],
+['Barra','La leva che governa il timone sulle barche piccole: si sposta dalla parte opposta a quella verso cui si vuole andare.','1-1','barra'],
+['Batimetrica','Linea della carta che unisce punti di uguale profondità.','1-6','batimetric'],
+['Beaufort (scala)','Scala da 0 a 12 che misura la forza del vento a partire dagli effetti che produce sul mare.','1-9','beaufort'],
+['Beccheggio','Oscillazione della barca attorno all’asse trasversale: la prua sale e scende.','1-1','beccheggi'],
+['Bitta','Robusto paletto sul ponte o sulla banchina a cui si danno volta le cime d’ormeggio.','1-2','bitta|bitte'],
+['Bolina','L’andatura più stretta al vento che la barca riesce a tenere, di solito tra 40 e 45 gradi dalla direzione del vento.','1-12','bolina'],
+['Boma','Asta orizzontale incernierata all’albero, che tiene la base della randa.','1-12','boma'],
+['Bompresso','Asta che sporge dalla prua per portare più avanti le vele di prua.','1-12','bompress'],
+['Bordeggiare','Risalire il vento con una serie di bordi di bolina, cambiando mure a ogni virata.','1-12','bordegg'],
+['Bordo libero','L’altezza della murata dalla linea di galleggiamento al ponte.','1-1','bordo libero'],
+['Bozza','Spezzone di cima usato per trattenere temporaneamente un’altra cima in tensione, mentre la si sposta o la si dà volta.','1-2','bozza'],
+['Brandeggio','Il movimento della barca all’ancora che, per vento e corrente, gira attorno al punto di fonda.','1-13','brandegg'],
+['Brezza','Vento locale dovuto alla diversa temperatura di terra e mare: di giorno soffia dal mare verso terra, di notte da terra verso il mare.','1-9','brezz'],
+['Bugna','Ciascun angolo della vela: di mura (in basso a prua), di scotta (in basso a poppa), di penna (in alto).','1-12','bugna|bugne'],
+['Bussola','Strumento che indica il Nord magnetico. Quella di governo è influenzata anche dai ferri e dagli apparati di bordo (deviazione).','1-7','bussola'],
+['Calumo','La lunghezza di catena o di cima filata in acqua quando si dà fondo. Si regola sulla profondità, sul tipo di fondo e sul tempo previsto.','1-13','calumo'],
+['Canale 16','Il canale VHF di soccorso, urgenza, sicurezza e chiamata. Si ascolta sempre in navigazione; per conversare ci si sposta su un canale di lavoro.','2-8','canale 16'],
+['Capitaneria di porto','Autorità marittima che vigila sulla navigazione e coordina il soccorso in mare. Numero blu per le emergenze in mare: 1530.','1-15','capitaneri|1530'],
+['Cappa','Andatura di sicurezza con il cattivo tempo: la barca tiene il mare con poca vela o poco motore, prendendo le onde di prua o al mascone.','2-16','cappa'],
+['Cardinali (segnali)','Segnali gialli e neri che indicano da che parte passare rispetto a un pericolo: si passa dal lato del punto cardinale indicato. I coni del miraglio puntano dove sta il nero.','1-5','cardinal'],
+['Carena','La parte dello scafo immersa, detta anche opera viva.','1-1','carena'],
+['Carta di Mercatore','La proiezione delle carte nautiche: conserva gli angoli, perciò una rotta costante si traccia come una linea retta.','1-6','mercator'],
+['Carta nautica','Rappresentazione del mare e della costa con profondità, segnalamenti, pericoli e punti cospicui. Prima di usarla si controllano scala, data e aggiornamenti.','1-6','carta nautica|carte nautiche'],
+['Carteggio','Il lavoro sulla carta nautica: tracciare rotte, misurare distanze, ricavare il punto nave e i tempi di navigazione.','1-8','carteggi'],
+['Cazzare','Tirare una cima (scotta, drizza) per tenderla. Il contrario è lascare.','1-12','cazza'],
+['Chiglia','La trave longitudinale che corre lungo il fondo dello scafo, da prua a poppa.','1-1','chiglia'],
+['Cima','Il nome di bordo di ogni corda. A bordo le «corde» non esistono.','1-2','cima|cime'],
+['Compasso e squadrette','Gli strumenti del carteggio: il compasso a punte fisse misura le distanze, le squadrette tracciano rotte e rilevamenti.','1-8','compasso|squadrett'],
+['Coronamento (fanale di)','Luce bianca a poppa, visibile in un settore di 135 gradi.','1-4','coronamento'],
+['Corrente','Movimento orizzontale dell’acqua. Si indica con la direzione verso cui va e con la velocità in nodi.','1-10','corrent'],
+['Curva di Williamson','Manovra per tornare sulla propria scia, utile quando si perde di vista una persona caduta in mare: si accosta di 60 gradi da un lato e poi si inverte la rotta.','1-14','williamson'],
+['Declinazione magnetica','L’angolo tra Nord vero e Nord magnetico. Dipende dal luogo e cambia negli anni: si legge sulla rosa della carta e si aggiorna all’anno in corso.','1-7','declinazion'],
+['Depressione (ciclone)','Area di bassa pressione: tempo instabile e venti che nel nostro emisfero girano in senso antiorario.','1-9','depression|bassa pressione|ciclon'],
+['Deriva','Due significati. In navigazione: l’angolo tra prora e rotta dovuto alla corrente. Nella barca a vela: la pinna sotto lo scafo che contrasta lo scarroccio.','1-10','deriva'],
+['Deviazione','L’angolo tra Nord magnetico e Nord bussola, causato dai ferri e dagli apparati di bordo. Cambia con la prora e si ricava dalla tabella di deviazione.','1-7','deviazion'],
+['Diporto','La navigazione a scopo sportivo o ricreativo, senza fini di lucro.','1-15','diport'],
+['Dislocamento','Il peso della barca, uguale al peso dell’acqua che sposta.','1-1','dislocament'],
+['Douglas (scala)','Scala da 0 a 9 che descrive lo stato del mare in base all’altezza delle onde.','1-9','douglas'],
+['Dritta','Il lato destro della barca guardando verso prua. Il fanale laterale è verde.','1-1','dritta'],
+['Drizza','Cima che serve ad alzare una vela o una bandiera.','1-12','drizz'],
+['DSC','Chiamata selettiva digitale: con il tasto Distress il VHF invia in automatico identità (MMSI) e posizione dell’unità.','2-8','dsc'],
+['Effetto evolutivo dell’elica','La tendenza della poppa a spostarsi di lato per effetto della rotazione dell’elica. Si sente soprattutto in retromarcia e si sfrutta in manovra.','1-13','effetto evolutivo'],
+['Elenco dei fari','Pubblicazione che descrive caratteristiche, posizione e portata di fari e fanali.','1-18','elenco dei fari|elenco fari'],
+['Elica','Trasforma la rotazione del motore in spinta. Destrorsa o sinistrorsa a seconda del verso in cui gira, vista da poppa, in marcia avanti.','1-11','elica|eliche'],
+['EPIRB','Radioboa che, attivata a mano o in automatico, trasmette via satellite il segnale di soccorso con la posizione.','2-8','epirb'],
+['Fanali','Le luci di navigazione previste dal COLREG: laterali (rosso e verde), di testa d’albero, di coronamento, e luci visibili su tutto l’orizzonte.','1-4','fanal'],
+['Fetch','Il tratto di mare libero su cui soffia il vento. Più è lungo, più l’onda cresce.','1-9','fetch'],
+['Fileggiare','La vela sbatte perché è troppo lascata o perché la barca è troppo vicina al vento.','1-12','fileggi'],
+['Fiocco','Vela di prua inferita sullo strallo. Se è grande e sormonta l’albero si chiama genoa.','1-12','fiocco|genoa'],
+['Fronte','La linea di separazione tra masse d’aria diverse: caldo, freddo, occluso. Il passaggio di un fronte freddo porta salti di vento e groppi.','1-9','fronte|fronti'],
+['Galloccia','Piccolo attacco a due corna su cui si dà volta a una cima (nodo di galloccia).','1-2','galloccia'],
+['Gassa','Occhio fatto all’estremità di una cima. La gassa d’amante non scorre e si scioglie facilmente anche dopo essere stata in tensione.','1-2','gassa'],
+['Gavitello','Galleggiante ancorato al fondo a cui ci si può ormeggiare.','1-13','gavitell'],
+['Gavone','Vano di stivaggio ricavato nello scafo, spesso a prua o sotto le sedute del pozzetto.','1-1','gavon'],
+['Giardinetto','La parte poppiera delle murate, dove le fiancate si raccordano con lo specchio di poppa.','1-1','giardinett'],
+['Giubbotto di salvataggio','Mezzo di salvataggio individuale. La categoria (100 N, 150 N) dipende dalla distanza dalla costa a cui si naviga.','1-14','giubbott'],
+['GMDSS','Il sistema mondiale di soccorso e sicurezza in mare: integra VHF con DSC, EPIRB, satelliti e servizi di avviso.','2-8','gmdss'],
+['GPS','Sistema satellitare di posizionamento. Indica posizione, velocità e rotta sul fondo (SOG, COG).','1-18','gps'],
+['Gran lasco','Andatura con il vento che arriva dal giardinetto, tra il traverso e la poppa.','1-12','gran lasco'],
+['Grecale','Vento da Nord-Est.','1-9','grecale'],
+['Groppo','Raffica improvvisa e violenta, spesso con pioggia, legata alle nubi temporalesche.','1-9','gropp'],
+['Ingavonarsi','Sbandare tanto da non riuscire più a raddrizzarsi da soli: la barca resta coricata su un fianco.','1-1','ingavon'],
+['Iniettore','Nel motore diesel spruzza il gasolio nel cilindro, dove si accende per la compressione dell’aria.','1-11','iniettor'],
+['Ipotermia','Il calo della temperatura del corpo, rischio principale per chi cade in acqua fredda. La persona va asciugata, coperta e scaldata gradualmente.','1-19','ipotermi'],
+['Isobare','Linee della carta meteo che uniscono punti di uguale pressione. Più sono vicine, più il vento è forte.','1-9','isobar'],
+['Lascare','Allentare una cima. Il contrario è cazzare.','1-12','lasca'],
+['Lasco','Andatura con il vento tra il traverso e il gran lasco.','1-12','lasco'],
+['Laterali (segnali)','Segnali rossi e verdi che delimitano un canale. Nella regione A, entrando in porto, i rossi si lasciano a sinistra e i verdi a dritta.','1-5','lateral'],
+['Latitudine','La distanza angolare dall’equatore, da 0° a 90° Nord o Sud. Un primo di latitudine vale un miglio nautico.','1-6','latitudin'],
+['Levante','Vento da Est.','1-9','levante'],
+['Libeccio','Vento da Sud-Ovest.','1-9','libecci'],
+['Licenza di navigazione','Il documento delle unità iscritte nei registri, con i dati dell’unità e i limiti di navigazione.','1-15','licenza di navigazione'],
+['Longitudine','La distanza angolare dal meridiano di Greenwich, da 0° a 180° Est o Ovest.','1-6','longitudin'],
+['Lossodromia','La rotta che taglia tutti i meridiani con lo stesso angolo: sulla carta di Mercatore è una retta.','2-3','lossodrom'],
+['Luogo di posizione','Una linea su cui si trova la barca: rilevamento, allineamento, distanza, batimetrica. Due luoghi che si incrociano danno il punto nave.','2-5','luogo di posizione|luoghi di posizione'],
+['Maestrale','Vento da Nord-Ovest.','1-9','maestral'],
+['Marea','L’innalzamento e l’abbassamento periodico del livello del mare. Nel Mediterraneo è modesta, ma in alcune zone non è trascurabile.','1-10','marea|maree'],
+['Mascone','La parte prodiera delle murate, dove le fiancate si raccordano con la prua.','1-1','mascon'],
+['Mayday','Il messaggio di soccorso: pericolo grave e imminente per l’unità o le persone. Si trasmette sul canale 16 VHF (o con il tasto Distress del DSC).','2-8','mayday'],
+['Meridiano','Semicerchio che unisce i poli. Tutti i punti dello stesso meridiano hanno la stessa longitudine.','1-6','meridian'],
+['Mezzo marinaio','Asta con un gancio all’estremità, per prendere cime e gavitelli o scostarsi dalla banchina.','1-2','mezzo marinaio'],
+['Miglio nautico','1852 metri, pari a un primo di latitudine. Sulla carta le distanze si misurano sulla scala delle latitudini, mai su quella delle longitudini.','1-6','miglio|miglia'],
+['MMSI','Il numero di nove cifre che identifica la stazione radio di bordo nelle chiamate DSC e nell’AIS.','2-8','mmsi'],
+['Mure','Il lato da cui la barca riceve il vento: mure a dritta o mure a sinistra.','1-12','mure'],
+['Natante','Unità da diporto lunga fino a 10 metri.','1-15','natant'],
+['Nave da diporto','Unità da diporto lunga più di 24 metri.','1-15','nave da diporto|navi da diporto'],
+['Nebbia (visibilità ridotta)','Con visibilità ridotta si accendono i fanali, si emettono i segnali sonori previsti e si procede a velocità di sicurezza.','1-3','nebbia|visibilita ridotta'],
+['Nodo (velocità)','L’unità di velocità in mare: un miglio nautico all’ora.','1-8','-'],
+['Opera morta','La parte dello scafo sopra la linea di galleggiamento.','1-1','opera morta'],
+['Opera viva','La parte dello scafo sotto la linea di galleggiamento.','1-1','opera viva'],
+['Ordinanza','Il provvedimento con cui l’autorità marittima disciplina una zona: balneazione, velocità sotto costa, ancoraggi.','1-15','ordinanz'],
+['Ormeggio','L’insieme delle cime che tengono la barca alla banchina o al pontile: cime di prua, di poppa, traversini e spring.','1-2','ormegg'],
+['Orzare','Portare la prua verso la direzione da cui viene il vento. Il contrario è poggiare.','1-12','orza'],
+['Ortodromia','L’arco di cerchio massimo: la via più breve tra due punti della superficie terrestre.','2-3','ortodrom'],
+['Ostro','Vento da Sud.','1-9','ostro'],
+['Pan-pan','Il messaggio di urgenza: situazione seria, ma senza pericolo immediato per la vita.','2-8','pan pan|pan-pan'],
+['Parabordo','Cuscinetto appeso alla murata per proteggerla dagli urti contro banchina e altre barche.','1-2','parabord'],
+['Pericolo isolato (segnale)','Segnale nero con una o più fasce rosse e miraglio a due sfere nere: pericolo di piccola estensione con acqua navigabile tutt’intorno.','1-5','pericolo isolato'],
+['Periodo (di un faro)','Il tempo dopo cui la sequenza di luce si ripete. Con colore e ritmo permette di riconoscere il faro.','1-5','periodo'],
+['Pescaggio','La profondità del punto più basso dello scafo sotto la superficie del mare.','1-1','pescaggio'],
+['Poggiare','Allontanare la prua dalla direzione da cui viene il vento. Il contrario è orzare.','1-12','pogg'],
+['Ponente','Vento da Ovest.','1-9','ponente'],
+['Poppa','La parte posteriore della barca.','1-1','poppa'],
+['Portata (di un faro)','La distanza a cui una luce si vede. Quella luminosa dipende dall’intensità; quella geografica dall’altezza della luce e dell’osservatore.','1-5','portata'],
+['Portolano','Pubblicazione che descrive coste, porti, approdi, pericoli e norme locali.','1-18','portolan'],
+['Pozzetto','Lo spazio incassato nel ponte, di solito a poppa, da cui si governa.','1-1','pozzett'],
+['Prora','La direzione verso cui è orientata la prua, misurata come angolo dal Nord (vero, magnetico o bussola).','1-7','prora'],
+['Prua','La parte anteriore della barca.','1-1','prua'],
+['Punto cospicuo','Un oggetto ben visibile dal mare e segnato sulla carta (faro, campanile, cima): serve per rilevare la posizione.','1-6','cospicu'],
+['Punto nave','La posizione della barca sulla carta, ottenuta con rilevamenti, allineamenti, GPS o per stima.','1-8','punto nave'],
+['Randa','La vela principale, inferita sull’albero e sul boma.','1-12','randa'],
+['Razzi e fuochi a mano','Segnali di soccorso pirotecnici a luce rossa. Di giorno si usa la boetta fumogena arancione.','1-14','razz|fuochi a mano|boett'],
+['Rilevamento','L’angolo sotto cui si vede un oggetto: rispetto al Nord (vero, magnetico, bussola) oppure rispetto alla prua (rilevamento polare).','1-8','rilevament'],
+['Rischio di collisione','C’è quando il rilevamento dell’altra unità resta costante e la distanza diminuisce (regola 7).','1-3','rischio di collisione|rilevamento costante'],
+['Rollio','Oscillazione della barca attorno all’asse longitudinale: la barca si inclina da un fianco all’altro.','1-1','rolli'],
+['Rosa dei venti','La divisione dell’orizzonte in direzioni, ciascuna con il nome tradizionale di un vento: tramontana, grecale, levante, scirocco, ostro, libeccio, ponente, maestrale.','1-9','rosa dei venti'],
+['Rotta vera','L’angolo tra il Nord vero e la direzione in cui la barca si muove.','1-8','rotta vera'],
+['Salpancora','Verricello, elettrico o a mano, che issa catena e ancora.','1-13','salpa|argano'],
+['Salvagente anulare','Ciambella da lanciare a chi cade in mare, con cima galleggiante e, dove previsto, boetta luminosa.','1-14','salvagente'],
+['Sartie','I cavi che sostengono l’albero lateralmente.','1-12','sarti'],
+['Scandaglio','Strumento che misura la profondità. Oggi è quasi sempre elettronico (ecoscandaglio).','1-18','scandagli'],
+['Scarroccio','Lo spostamento laterale della barca dovuto al vento.','1-8','scarrocc'],
+['Scirocco','Vento da Sud-Est.','1-9','scirocc'],
+['Scotta','La cima che regola l’angolo della vela rispetto al vento.','1-12','scotta|scotte'],
+['Sécurité','Il messaggio di sicurezza: avvisi importanti per la navigazione o il meteo.','2-8','securit'],
+['Sentina','La parte più bassa dell’interno dello scafo, dove si raccoglie l’acqua. Va tenuta asciutta con la pompa di sentina.','1-1','sentina'],
+['Sinistra','Il lato sinistro della barca guardando verso prua. Il fanale laterale è rosso.','1-1','-'],
+['Solcometro','Lo strumento che misura la velocità sull’acqua e il cammino percorso.','1-18','solcometr'],
+['Sopravvento e sottovento','Sopravvento è il lato da cui arriva il vento, sottovento quello opposto.','1-12','sopravvento|sottovento'],
+['Spring','Cima d’ormeggio che lavora in diagonale e impedisce alla barca di andare avanti o indietro lungo la banchina.','1-2','spring'],
+['Stabilità','La capacità della barca di raddrizzarsi dopo uno sbandamento. Dipende dalla posizione del baricentro rispetto alla spinta dell’acqua.','1-1','stabilit'],
+['Straorzata','Orzata improvvisa e non voluta, tipica delle andature portanti con troppa vela.','1-12','straorz'],
+['Strallo','Il cavo che sostiene l’albero verso prua. Verso poppa lo sostiene il paterazzo.','1-12','strall|paterazz'],
+['Subacquei (segnale)','Bandiera rossa con diagonale bianca, o bandiera «A» del Codice: segnala un subacqueo in immersione. Le unità devono stare a debita distanza e procedere con cautela.','1-15','subacque|sommozzator'],
+['Tabella di deviazione','La tabella che indica la deviazione della bussola di bordo per ogni prora.','1-7','tabella di deviazion'],
+['Terzaroli','La riduzione della randa: se ne ammaina una parte e la si lega al boma.','1-12','terzarol'],
+['Tramontana','Vento da Nord.','1-9','tramontan'],
+['Traverso','La direzione perpendicolare all’asse della barca. Andatura al traverso: vento a 90 gradi.','1-12','traverso'],
+['Variazione magnetica','La somma algebrica di declinazione e deviazione: l’angolo tra Nord vero e Nord bussola.','1-7','variazion'],
+['Velocità di sicurezza','La velocità che permette di fermarsi o manovrare in tempo per evitare una collisione, secondo visibilità, traffico e condizioni (regola 6).','1-3','velocita di sicurezza'],
+['Vento apparente','Il vento che si sente a bordo: la somma del vento reale e del vento dovuto al moto della barca.','1-12','vento apparente'],
+['VHF','La radio di bordo per le comunicazioni in mare. Ha una portata ottica di qualche decina di miglia.','2-8','vhf'],
+['Virata','Cambio di mure passando con la prua nel vento.','1-12','virat'],
+['Winch','Verricello su cui si avvolgono scotte e drizze per cazzarle con meno fatica.','1-12','winch|verricell'],
+['Zattera di salvataggio','Il mezzo collettivo autogonfiabile per abbandonare la barca, con posti per tutte le persone a bordo.','1-14','zattera'],
+['Zavorra','Il peso messo in basso, nella chiglia o nel bulbo, per abbassare il baricentro e rendere la barca più stabile.','1-1','zavorr']
+];
+let glQ='', glOpen=null, glIdx=null;
+function glIds(keys){
+  if(!keys||keys==='-') return [];
+  const res=keys.split('|').map(k=>new RegExp('(^|[^a-z])'+norm(k).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+  if(!glIdx) glIdx=[...DB.base,...DB.vela,...DB.d1].filter(q=>q.c!==null).map(q=>[q.id,norm([q.q,...(q.a||[])].join(' '))]);
+  return glIdx.filter(x=>res.some(r=>r.test(x[1]))).map(x=>x[0]);
+}
+function glRef(r){ const [v,n]=r.split('-'); const tit=(DB.chap[v]||{})[n]; return `<a href="#cap-${v}-${n}" class="muted" style="font-size:13.5px">${v==='1'?'Vol. I':'Vol. II'}, cap. ${n}${tit?' · '+esc(tit):''}</a>`; }
+function viewGloss(){
+  stopTimer();
+  view().innerHTML=`<div class="stack narrow"><div><span class="eyebrow">Consultazione</span><h1 style="font-size:clamp(28px,4.4vw,40px)">Glossario nautico</h1><p class="lead">${GL.length} parole di bordo spiegate in breve. Ogni voce rimanda al capitolo del manuale e alle domande d’esame in cui compare.</p></div>
+  <input class="search" id="glq" type="search" placeholder="Cerca una parola…" value="${esc(glQ)}" autocomplete="off">
+  <div class="num-toc no-print" id="glAz"></div><div id="glRes" class="topics"></div></div>`;
+  const inp=$('#glq'); inp.oninput=()=>{ glQ=inp.value; glDraw(); }; glDraw();
+}
+function glDraw(){
+  const q=norm(glQ.trim()); const list=GL.filter(g=>!q||norm(g[0]+' '+g[1]).includes(q)).sort((a,b)=>a[0].localeCompare(b[0],'it'));
+  const letters=[...new Set(list.map(g=>norm(g[0])[0].toUpperCase()))];
+  $('#glAz').innerHTML=letters.map(l=>`<a href="#glossario" data-act="glGo" data-l="${l}">${l}</a>`).join('');
+  let last='';
+  $('#glRes').innerHTML=list.length?list.map(g=>{ const L=norm(g[0])[0].toUpperCase(); const head=L!==last?`<div id="gl_${L}" style="padding:10px 18px 4px;font-weight:700;color:var(--muted)">${L}</div>`:''; last=L;
+    const open=glOpen===g[0]; const ids=open?glIds(g[3]):[];
+    return head+`<div style="border-bottom:1px solid var(--line)"><button class="topic" style="border:0" data-act="glOpen" data-k="${esc(g[0])}" aria-expanded="${open}"><span class="name"><b>${esc(g[0])}</b></span><span></span><span class="pct">${open?'−':'+'}</span></button>${open?`<div class="stack" style="gap:8px;padding:0 18px 16px"><p style="margin:0;line-height:1.55">${esc(g[1])}</p>${glRef(g[2])}${ids.length?`<div><button class="btn small ghost" data-act="glTrain" data-k="${esc(g[0])}">Allenati sulle ${ids.length} domande in cui compare</button></div>`:''}</div>`:''}</div>`; }).join('')
+   :`<p class="muted" style="padding:16px 18px;margin:0">Nessuna voce. Prova a cercare la parola nel listato con <a href="#cerca">Cerca</a>.</p>`;
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act;
+  if(a==='glOpen'){ glOpen=glOpen===t.dataset.k?null:t.dataset.k; glDraw(); }
+  else if(a==='glGo'){ e.preventDefault(); const el=$('#gl_'+t.dataset.l); if(el) el.scrollIntoView({behavior:'smooth',block:'start'}); }
+  else if(a==='glTrain'){ const g=GL.find(x=>x[0]===t.dataset.k); const items=shuffle(glIds(g[3]).map(id=>BY[id]).filter(Boolean)); SESS={from:'glossario',title:'Glossario · '+g[0],items,i:0,ans:{},inputs:{},marks:{},shown:{},ok:0,ko:0,order:{}}; renderSess(); window.scrollTo(0,0); }
+});
+
+/* ---------- BANDIERE DEL CODICE INTERNAZIONALE ---------- */
+const FL={W:'#ffffff',R:'#d52b1e',B:'#1f4e9c',Y:'#f6c400',K:'#1d1d1d'};
+const FLAGS=[
+ ['A','Alfa','·–','Ho un sommozzatore in immersione: tenetevi lontani e procedete a bassa velocità.'],
+ ['B','Bravo','–···','Sto caricando, scaricando o trasportando merci pericolose.'],
+ ['C','Charlie','–·–·','Sì (affermativo).'],
+ ['D','Delta','–··','Tenetevi lontani da me: manovro con difficoltà.'],
+ ['E','Echo','·','Accosto a dritta.'],
+ ['F','Foxtrot','··–·','Sono in avaria: comunicate con me.'],
+ ['G','Golf','––·','Ho bisogno di un pilota. (Da un peschereccio vicino ad altri: sto salpando le reti.)'],
+ ['H','Hotel','····','Ho un pilota a bordo.'],
+ ['I','India','··','Accosto a sinistra.'],
+ ['J','Juliett','·–––','Ho un incendio a bordo e merci pericolose: tenetevi ben lontani.'],
+ ['K','Kilo','–·–','Desidero comunicare con voi.'],
+ ['L','Lima','·–··','Fermate immediatamente la vostra nave.'],
+ ['M','Mike','––','La mia nave è ferma e non ha abbrivio.'],
+ ['N','November','–·','No (negativo).'],
+ ['O','Oscar','–––','Uomo in mare.'],
+ ['P','Papa','·––·','In porto: tutto il personale rientri a bordo, stiamo per partire. (Da un peschereccio in mare: le mie reti sono impigliate.)'],
+ ['Q','Quebec','––·–','La mia nave è sana e chiedo la libera pratica.'],
+ ['R','Romeo','·–·','Da sola non ha un significato nel Codice.'],
+ ['S','Sierra','···','Sto andando a macchine indietro.'],
+ ['T','Tango','–','Tenetevi lontani da me: sto pescando a strascico in coppia.'],
+ ['U','Uniform','··–','State andando verso un pericolo.'],
+ ['V','Victor','···–','Chiedo assistenza.'],
+ ['W','Whiskey','·––','Ho bisogno di assistenza medica.'],
+ ['X','X-ray','–··–','Sospendete le vostre intenzioni e fate attenzione ai miei segnali.'],
+ ['Y','Yankee','–·––','La mia ancora sta arando.'],
+ ['Z','Zulu','––··','Ho bisogno di un rimorchiatore. (Da un peschereccio vicino ad altri: sto calando le reti.)']
+];
+const DIGITS=[['0','Nadazero','–––––'],['1','Unaone','·––––'],['2','Bissotwo','··–––'],['3','Terrathree','···––'],['4','Kartefour','····–'],['5','Pantafive','·····'],['6','Soxisix','–····'],['7','Setteseven','––···'],['8','Oktoeight','–––··'],['9','Novenine','––––·']];
+function flagSVG(L,w=72){
+  const W=90,H=60,{W:w_,R,B,Y,K}=FL; const r=(x,y,a,b,c)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" fill="${c}"/>`; let g='';
+  switch(L){
+   case 'A': g=r(0,0,45,60,w_)+`<path d="M45 0H90L70 30L90 60H45Z" fill="${B}"/>`; break;
+   case 'B': g=`<path d="M0 0H90L70 30L90 60H0Z" fill="${R}"/>`; break;
+   case 'C': g=[B,w_,R,w_,B].map((c,i)=>r(0,i*12,90,12,c)).join(''); break;
+   case 'D': g=r(0,0,90,60,Y)+r(0,15,90,30,B); break;
+   case 'E': g=r(0,0,90,30,B)+r(0,30,90,30,R); break;
+   case 'F': g=r(0,0,90,60,w_)+`<path d="M45 4L86 30L45 56L4 30Z" fill="${R}"/>`; break;
+   case 'G': g=[Y,B,Y,B,Y,B].map((c,i)=>r(i*15,0,15,60,c)).join(''); break;
+   case 'H': g=r(0,0,45,60,w_)+r(45,0,45,60,R); break;
+   case 'I': g=r(0,0,90,60,Y)+`<circle cx="45" cy="30" r="15" fill="${K}"/>`; break;
+   case 'J': g=r(0,0,90,60,B)+r(0,20,90,20,w_); break;
+   case 'K': g=r(0,0,45,60,Y)+r(45,0,45,60,B); break;
+   case 'L': g=r(0,0,45,30,Y)+r(45,0,45,30,K)+r(0,30,45,30,K)+r(45,30,45,30,Y); break;
+   case 'M': g=r(0,0,90,60,B)+`<path d="M0 0L90 60M90 0L0 60" stroke="${w_}" stroke-width="13"/>`; break;
+   case 'N': for(let i=0;i<4;i++)for(let j=0;j<4;j++) g+=r(i*22.5,j*15,22.5,15,(i+j)%2?w_:B); break;
+   case 'O': g=`<path d="M0 0L90 0L90 60Z" fill="${R}"/><path d="M0 0L0 60L90 60Z" fill="${Y}"/>`; break;
+   case 'P': g=r(0,0,90,60,B)+r(30,20,30,20,w_); break;
+   case 'Q': g=r(0,0,90,60,Y); break;
+   case 'R': g=r(0,0,90,60,R)+r(37,0,16,60,Y)+r(0,22,90,16,Y); break;
+   case 'S': g=r(0,0,90,60,w_)+r(30,20,30,20,B); break;
+   case 'T': g=r(0,0,30,60,R)+r(30,0,30,60,w_)+r(60,0,30,60,B); break;
+   case 'U': g=r(0,0,45,30,R)+r(45,0,45,30,w_)+r(0,30,45,30,w_)+r(45,30,45,30,R); break;
+   case 'V': g=r(0,0,90,60,w_)+`<path d="M0 0L90 60M90 0L0 60" stroke="${R}" stroke-width="13"/>`; break;
+   case 'W': g=r(0,0,90,60,B)+r(12,10,66,40,w_)+r(28,20,34,20,R); break;
+   case 'X': g=r(0,0,90,60,w_)+r(37,0,16,60,B)+r(0,22,90,16,B); break;
+   case 'Y': g=`<defs><clipPath id="fy"><rect width="90" height="60"/></clipPath></defs><g clip-path="url(#fy)">${r(0,0,90,60,Y)}${[0,1,2,3,4,5,6].map(i=>`<path d="M${-60+i*30} 60L${-30+i*30} 0H${-15+i*30}L${-45+i*30} 60Z" fill="${R}"/>`).join('')}</g>`; break;
+   case 'Z': g=`<path d="M0 0H90L45 30Z" fill="${Y}"/><path d="M0 0V60L45 30Z" fill="${K}"/><path d="M90 0V60L45 30Z" fill="${R}"/><path d="M0 60H90L45 30Z" fill="${B}"/>`; break;
+  }
+  return `<svg viewBox="0 0 ${W} ${H}" width="${w}" height="${Math.round(w*H/W)}" role="img" aria-label="Bandiera ${L}" style="display:block;border:1px solid #9aa5b1;border-radius:2px">${g}</svg>`;
+}
+function morsePlay(code){
+  const ac=sndCtx(); if(!ac) return; const u=0.09; let t=ac.currentTime+0.05;
+  for(const ch of code){ if(ch===' '){ t+=u*3; continue; } const d=ch==='·'?u:u*3; const o=ac.createOscillator(), g=ac.createGain(); o.frequency.value=650; o.connect(g); g.connect(ac.destination);
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(.25,t+.008); g.gain.setValueAtTime(.25,t+d-.008); g.gain.linearRampToValueAtTime(0,t+d); o.start(t); o.stop(t+d+.02); t+=d+u; }
+}
+function flagsHTML(){
+  return `<div class="note">Il Codice internazionale dei segnali assegna a ogni bandiera una lettera e un significato quando è issata da sola. Le parole sono quelle dell’alfabeto fonetico usato alla radio. Premi ▶ per ascoltare la lettera in Morse. Nei quiz ministeriali compare la <b>A</b> (sommozzatore in immersione). Da sapere anche <b>N</b> sopra <b>C</b>, uno dei segnali di soccorso dell’Allegato IV del COLREG.</div>
+  <div class="num-grid">${FLAGS.map(f=>`<section class="card" style="display:flex;gap:14px;align-items:flex-start;padding:14px">${flagSVG(f[0])}<div class="stack" style="gap:4px;flex:1"><div class="row" style="gap:8px;align-items:center"><b style="font-size:20px">${f[0]}</b><span>${f[1]}</span><span class="mono muted" style="letter-spacing:2px">${f[2]}</span><button class="btn small ghost no-print" data-act="morse" data-c="${f[2]}" aria-label="Ascolta ${f[1]} in Morse">▶</button></div><span style="font-size:14.5px;line-height:1.45">${esc(f[3])}</span></div></section>`).join('')}</div>
+  <h2 style="margin-top:18px">I numeri alla radio</h2><div class="table-wrap"><table class="t"><thead><tr><th>Cifra</th><th>Si pronuncia</th><th>Morse</th></tr></thead><tbody>${DIGITS.map(d=>`<tr><td class="num">${d[0]}</td><td>${d[1]}</td><td class="mono">${d[2]} <button class="btn small ghost no-print" data-act="morse" data-c="${d[2]}" aria-label="Ascolta ${d[0]} in Morse">▶</button></td></tr>`).join('')}</tbody></table></div>
+  <p class="muted" style="font-size:13px">Fonte: Codice internazionale dei segnali (IMO). Per esercitarti a riconoscere le bandiere apri <a href="#giochi">Giochi</a>.</p>`;
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act="morse"]'); if(t) morsePlay(t.dataset.c); });
+
+/* ---------- ESTINTORI ---------- */
+function extHTML(){
+  const rows=[['fino a 18,4','—'],['da oltre 18,4 a 74','1 da 21 B'],['da oltre 74 a 147','2 da 13 B'],['da oltre 147 a 294','1 da 21 B e 1 da 13 B'],['da oltre 294 a 368','1 da 34 B e 1 da 21 B'],['oltre 368','2 da 34 B']];
+  const ids=[...DB.base,...DB.d1].filter(q=>q.c!==null&&/estintor/i.test(q.q)).map(q=>q.id);
+  return `<div class="note">Per le unità con marcatura CE numero e posizione degli estintori sono indicati nel <b>manuale del proprietario</b>. Le tabelle valgono per le unità senza marcatura CE. La lettera B indica la classe di fuoco (liquidi infiammabili), il numero la capacità di spegnimento: 34 B spegne più di 21 B, che spegne più di 13 B.</div>
+  <section class="card stack"><h2>Natanti</h2><p class="muted" style="margin:0">Un estintore, scelto secondo la potenza totale del motore.</p>
+  <div class="table-wrap"><table class="t"><thead><tr><th>Potenza totale installata</th><th>Estintore</th></tr></thead><tbody><tr><td>fino a 18,4 kW</td><td>1 da 13 B</td></tr><tr><td>da oltre 18,4 a 147 kW</td><td>1 da 21 B</td></tr><tr><td>oltre 147 kW</td><td>1 da 34 B</td></tr></tbody></table></div></section>
+  <section class="card stack"><h2>Imbarcazioni e navi</h2><p class="muted" style="margin:0">In plancia o al posto di guida e in ciascuno degli altri locali (o gruppo di locali vicini) serve sempre <b>1 estintore da 13 B</b>. Vicino al motore servono:</p>
+  <div class="table-wrap"><table class="t"><thead><tr><th>Potenza totale installata (kW)</th><th>Vicino al motore</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>
+  <p class="muted" style="margin:0;font-size:14px">Con un impianto fisso antincendio nel vano motore bastano 1 da 13 B fino a 294 kW e 1 da 21 B oltre. Gli estintori di classe B si possono sostituire con estintori di classe A o C se sono omologati anche per la classe B. I battelli pneumatici CE di categoria A, B o C esentati dalla zattera entro 12 miglia hanno un estintore in più.</p></section>
+  <section class="card stack"><h2>Le classi di fuoco</h2><div class="table-wrap"><table class="t"><tbody>
+  <tr><td class="num"><b>A</b></td><td>Solidi: legno, tessuti, carta</td></tr><tr><td class="num"><b>B</b></td><td>Liquidi infiammabili: benzina, gasolio, solventi</td></tr><tr><td class="num"><b>C</b></td><td>Gas: GPL della cucina</td></tr><tr><td class="num"><b>D</b></td><td>Metalli</td></tr><tr><td class="num"><b>F</b></td><td>Oli e grassi da cucina</td></tr></tbody></table></div>
+  <p class="muted" style="margin:0;font-size:14px">Nei quiz compare ancora la classe E (apparecchi elettrici sotto tensione), che la norma europea non prevede più: su quei fuochi niente acqua né schiuma, ma CO2 o polvere. L’estintore si punta alla base delle fiamme. Se brucia il vano motore non si apre il boccaporto, perché l’aria alimenta il fuoco.</p>
+  ${ids.length?`<div class="no-print"><button class="btn small ghost" data-act="extTrain">Allenati sulle ${ids.length} domande sugli estintori</button></div>`:''}</section>
+  <p class="muted" style="font-size:13px">Fonte: Allegato V del D.M. 29 luglio 2008, n. 146, come sostituito dal D.M. 17 settembre 2024, n. 133. Approfondimento: Vol. I, cap. 20. Scheda didattica: per la tua unità fa fede il testo vigente.</p>`;
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act="extTrain"]'); if(!t) return; const items=shuffle([...DB.base,...DB.d1].filter(q=>q.c!==null&&/estintor/i.test(q.q))); SESS={from:'numeri',title:'Estintori',items,i:0,ans:{},inputs:{},marks:{},shown:{},ok:0,ko:0,order:{}}; renderSess(); window.scrollTo(0,0); });
+
+/* ---------- PIANIFICATORE DI ROTTA ---------- */
+const PL={mode:'coord',v:'6',cons:'12',ora:'09:00',wp:[{n:'Partenza',la:'',lo:'',d:''},{n:'Arrivo',la:'',lo:'',d:''}]};
+function plParse(s,neg){ // «42 30,5 N», «42°30.5'», «42.508»
+  s=String(s||'').trim().toUpperCase().replace(/,/g,'.'); if(!s) return null; const sg=/[SW]/.test(s)?-1:1;
+  const n=s.match(/\d+(\.\d+)?/g); if(!n) return null; let v=+n[0]+(n[1]?+n[1]/60:0)+(n[2]?+n[2]/3600:0); return v*sg;
+}
+function plFmt(h){ if(!isFinite(h)) return '—'; const m=Math.round(h*60); return `${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')} min`; }
+function plCalc(){
+  const legs=[]; const v=+String(PL.v).replace(',','.'), c=+String(PL.cons).replace(',','.');
+  for(let i=1;i<PL.wp.length;i++){ const A=PL.wp[i-1],B=PL.wp[i]; let d=null,rv=null;
+    if(PL.mode==='coord'){ const a1=plParse(A.la),o1=plParse(A.lo),a2=plParse(B.la),o2=plParse(B.lo);
+      if([a1,o1,a2,o2].every(x=>x!==null&&isFinite(x))){ const dl=(a2-a1)*60, dep=(o2-o1)*60*Math.cos((a1+a2)/2*Math.PI/180); d=Math.hypot(dl,dep); rv=(Math.atan2(dep,dl)*180/Math.PI+360)%360; } }
+    else { const x=+String(B.d).replace(',','.'); if(x>0) d=x; }
+    legs.push({from:A.n||('P'+i),to:B.n||('P'+(i+1)),d,rv,t:d!==null&&v>0?d/v:null}); }
+  const D=legs.reduce((s,l)=>s+(l.d||0),0), T=v>0?D/v:NaN;
+  return {legs,D,T,fuel:c>0&&isFinite(T)?c*T*1.3:NaN};
+}
+function plRes(){
+  const R=plCalc(); const [hh,mm]=(PL.ora||'').split(':').map(Number); let clock=isFinite(hh)&&isFinite(mm)?hh*60+mm:null; let cum=0;
+  const eta=h=>{ if(clock===null||!isFinite(h)) return '—'; const m=Math.round(clock+h*60); return `${String(Math.floor(m/60)%24).padStart(2,'0')}:${String(m%60).padStart(2,'0')}${m>=1440?' (+'+Math.floor(m/1440)+' g)':''}`; };
+  return `<div class="table-wrap"><table class="t"><thead><tr><th>Tratto</th>${PL.mode==='coord'?'<th>Rv</th>':''}<th>Distanza</th><th>Tempo</th><th>Arrivo</th></tr></thead><tbody>${R.legs.map(l=>{ if(l.t) cum+=l.t; return `<tr><td>${esc(l.from)} → ${esc(l.to)}</td>${PL.mode==='coord'?`<td class="num">${l.rv===null?'—':String(Math.round(l.rv)).padStart(3,'0')+'°'}</td>`:''}<td class="num">${l.d===null?'—':l.d.toFixed(1).replace('.',',')+' M'}</td><td class="num">${l.t===null?'—':plFmt(l.t)}</td><td class="num">${l.t===null?'—':eta(cum)}</td></tr>`; }).join('')}</tbody></table></div>
+   <div class="facts"><div class="fact"><b>${R.D.toFixed(1).replace('.',',')} M</b><span>distanza totale</span></div><div class="fact"><b>${plFmt(R.T)}</b><span>tempo di navigazione</span></div><div class="fact"><b>${isFinite(R.fuel)?Math.ceil(R.fuel)+' l':'—'}</b><span>carburante con riserva del 30%</span></div></div>`;
+}
+function plHTML(){
+  const f=(k,i,ph,w)=>`<input data-pl="${k}" data-i="${i}" value="${esc(PL.wp[i][k])}" placeholder="${ph}" style="width:${w}" autocomplete="off">`;
+  return `<div class="card stack"><p class="muted" style="margin:0">Prepara la navigazione a tappe: inserisci i punti di passaggio (waypoint) con le coordinate prese dalla carta, oppure solo le distanze. Il calcolo usa la latitudine media, adatto a tratti costieri. Non sostituisce carta, avvisi ai naviganti e bollettino meteo.</p>
+  <div class="seg" role="group" aria-label="Modo"><button data-act="plMode" data-m="coord" style="${PL.mode==='coord'?'background:var(--navy);color:var(--navy-ink)':''}">Con le coordinate</button><button data-act="plMode" data-m="dist" style="${PL.mode==='dist'?'background:var(--navy);color:var(--navy-ink)':''}">Con le distanze</button></div>
+  <div class="stack" style="gap:8px">${PL.wp.map((w,i)=>`<div class="row" style="gap:8px;align-items:center"><span class="code">${i+1}</span>${f('n',i,'Nome','9em')}${PL.mode==='coord'?f('la',i,'Lat. es. 42 30,5 N','11em')+f('lo',i,'Long. es. 011 15,0 E','11em'):(i?f('d',i,'Miglia dal punto prima','11em'):'<span class="muted" style="font-size:14px">punto di partenza</span>')}${PL.wp.length>2?`<button class="btn small ghost" data-act="plDel" data-i="${i}" aria-label="Togli il punto ${i+1}">✕</button>`:''}</div>`).join('')}
+  <div class="row"><button class="btn small ghost" data-act="plAdd">+ Aggiungi un punto</button><button class="btn small ghost" data-act="plEx">Carica un esempio</button></div></div>
+  <div class="row" style="gap:14px"><label class="row" style="gap:6px">Velocità <input data-plg="v" value="${esc(PL.v)}" style="width:4.5em" inputmode="decimal"> nodi</label><label class="row" style="gap:6px">Consumo <input data-plg="cons" value="${esc(PL.cons)}" style="width:4.5em" inputmode="decimal"> l/h</label><label class="row" style="gap:6px">Partenza <input data-plg="ora" type="time" value="${esc(PL.ora)}"></label></div>
+  <div id="plRes">${plRes()}</div>
+  <p class="muted" style="margin:0;font-size:13.5px">Carburante = consumo orario × tempo × 1,3, come nei correttori d’esame. Rv = rotta vera tra due punti; per la prora bussola applica declinazione e deviazione (scheda «Bussola ↔ vero»).</p></div>`;
+}
+document.addEventListener('input',e=>{ const t=e.target; if(t.dataset.pl){ PL.wp[+t.dataset.i][t.dataset.pl]=t.value; $('#plRes').innerHTML=plRes(); } else if(t.dataset.plg){ PL[t.dataset.plg]=t.value; $('#plRes').innerHTML=plRes(); } });
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act;
+  if(a==='plMode'){ PL.mode=t.dataset.m; viewTools(); }
+  else if(a==='plAdd'){ PL.wp.push({n:'Punto '+(PL.wp.length+1),la:'',lo:'',d:''}); viewTools(); }
+  else if(a==='plDel'){ PL.wp.splice(+t.dataset.i,1); viewTools(); }
+  else if(a==='plEx'){ PL.mode='coord'; PL.wp=[{n:'Porto',la:'42 05,0 N',lo:'011 47,0 E',d:''},{n:'Boa al largo',la:'42 10,0 N',lo:'011 30,0 E',d:''},{n:'Rada',la:'42 21,0 N',lo:'010 55,0 E',d:''}]; viewTools(); }
+});
+
+/* ---------- GIOCHI ---------- */
+let gmTab='bandiere', GM=null;
+const GM_TABS=[['bandiere','Bandiere'],['fanali','Di notte: che nave è?'],['boe','Segnalamenti'],['precedenze','Chi ha la precedenza?'],['mayday','La chiamata di soccorso']];
+function buoySVG(k){
+  const Bk='#1d1d1d',Y='#f2c230',R='#d52b1e',G='#1f8a3b',Wt='#ffffff';
+  const up=(y)=>`<path d="M-11 ${y} L0 ${y-16} L11 ${y}Z" fill="${Bk}"/>`, dn=(y)=>`<path d="M-11 ${y-16} L0 ${y} L11 ${y-16}Z" fill="${Bk}"/>`, ball=(y,c)=>`<circle cx="0" cy="${y}" r="8" fill="${c}"/>`;
+  const T={N:[[Bk,Y],up(36)+up(58)],E:[[Bk,Y,Bk],up(36)+dn(58)],S:[[Y,Bk],dn(36)+dn(58)],W:[[Y,Bk,Y],dn(36)+up(58)],
+   rosso:[[R],`<rect x="-9" y="42" width="18" height="18" fill="${R}"/>`],verde:[[G],`<path d="M-11 60 L0 42 L11 60Z" fill="${G}"/>`],
+   isolato:[[Bk,R,Bk],ball(36,Bk)+ball(56,Bk)],sicure:[['v'],ball(54,R)],speciale:[[Y],`<path d="M-9 44 L9 62 M9 44 L-9 62" stroke="${Y}" stroke-width="5"/>`]}[k];
+  const cols=T[0]; let body='';
+  if(cols[0]==='v') body=[R,Wt,R,Wt].map((c,i)=>`<rect x="${-18+i*9}" y="70" width="9" height="66" fill="${c}"/>`).join('');
+  else { const s=66/cols.length; body=cols.map((c,i)=>`<rect x="-18" y="${70+i*s}" width="36" height="${s}" fill="${c}"/>`).join(''); }
+  return `<svg viewBox="-60 20 120 150" width="150" height="188" role="img" aria-label="Segnalamento"><rect x="-60" y="140" width="120" height="30" fill="#bcd6ea"/><line x1="0" y1="64" x2="0" y2="70" stroke="#333" stroke-width="3"/>${T[1]}${body}<rect x="-18" y="70" width="36" height="66" fill="none" stroke="#333" stroke-width="1.5"/><path d="M-26 136 H26 L20 148 H-20Z" fill="#555"/></svg>`;
+}
+const BOE=[['N','Cardinale Nord','Si passa a Nord del segnale. Luce bianca scintillante continua.'],['E','Cardinale Est','Si passa a Est. Luce bianca: 3 scintillii.'],['S','Cardinale Sud','Si passa a Sud. Luce bianca: 6 scintillii e un lampo lungo.'],['W','Cardinale Ovest','Si passa a Ovest. Luce bianca: 9 scintillii.'],
+ ['rosso','Laterale di sinistra (regione A)','Entrando in porto si lascia a sinistra. Luce rossa.'],['verde','Laterale di dritta (regione A)','Entrando in porto si lascia a dritta. Luce verde.'],
+ ['isolato','Pericolo isolato','Pericolo di piccola estensione, acqua navigabile intorno. Luce bianca a gruppi di 2 lampi.'],['sicure','Acque sicure','Acqua navigabile tutt’intorno: spesso indica l’asse di un canale. Luce bianca isofase, a occultazioni o un lampo lungo ogni 10 s.'],['speciale','Segnale speciale','Indica una zona o una struttura particolare (cavi, scarichi, zone militari o di balneazione). Luce gialla.']];
+/* scenari di precedenza: io al centro con prua in alto; l'altra unità a rilevamento b, con rotta h; ans: 'io' | 'lei' | 'dritta' */
+const PREC=[
+ {me:'motore',ot:'motore',b:45,h:270,ans:'io',why:'Rotte che si incrociano (regola 15): cede chi vede l’altra sulla propria dritta, cioè ne vede il fanale rosso. Accosta a dritta e passale di poppa.'},
+ {me:'motore',ot:'motore',b:315,h:90,ans:'lei',why:'L’altra unità ti vede sulla sua dritta: cede lei (regola 15). Tu mantieni rotta e velocità (regola 17), ma resti pronto a manovrare.'},
+ {me:'motore',ot:'motore',b:0,h:180,ans:'dritta',why:'Rotte opposte (regola 14): entrambe le unità a motore accostano a dritta e si passano sinistra con sinistra.'},
+ {me:'motore',ot:'motore',b:0,h:0,ans:'io',why:'Stai raggiungendo un’unità più lenta che va nella tua stessa direzione: chi sorpassa cede sempre (regola 13).'},
+ {me:'motore',ot:'motore',b:185,h:0,ans:'lei',why:'È l’altra unità a raggiungerti da poppa: chi sorpassa cede sempre (regola 13). Tu mantieni rotta e velocità.'},
+ {me:'motore',ot:'vela',b:45,h:270,ans:'io',why:'Un’unità a motore cede a una a vela (regola 18), salvo sorpasso, canali stretti e schemi di separazione del traffico.'},
+ {me:'motore',ot:'vela',b:315,h:90,ans:'io',why:'Anche se la barca a vela arriva da sinistra, l’unità a motore cede a quella a vela (regola 18).'},
+ {me:'vela',ot:'motore',b:45,h:270,ans:'lei',why:'L’unità a motore cede alla vela (regola 18). Tu mantieni rotta e velocità.'},
+ {me:'vela',meM:'dritta',ot:'vela',otM:'sinistra',b:45,h:150,ans:'lei',why:'Due barche a vela con mure diverse: cede quella con le mure a sinistra (regola 12). Tu hai le mure a dritta.'},
+ {me:'vela',meM:'sinistra',ot:'vela',otM:'dritta',wind:300,b:330,h:200,ans:'io',why:'Hai le mure a sinistra e l’altra le mure a dritta: cedi tu (regola 12).'},
+ {me:'vela',meM:'dritta',ot:'vela',otM:'dritta',b:70,h:350,sopra:'lei',ans:'lei',why:'Stesse mure: cede la barca sopravvento (regola 12). L’altra è sopravvento rispetto a te.'},
+ {me:'vela',meM:'dritta',ot:'vela',otM:'dritta',b:250,h:20,sopra:'io',ans:'io',why:'Stesse mure: cede la barca sopravvento (regola 12). Sopravvento sei tu.'},
+ {me:'motore',ot:'pesca',b:20,h:200,ans:'io',why:'Un’unità a motore cede a una nave intenta alla pesca (regola 18).'},
+ {me:'vela',ot:'pesca',b:340,h:160,ans:'io',why:'Anche la barca a vela cede a una nave intenta alla pesca (regola 18), che non può manovrare con libertà.'},
+ {me:'vela',ot:'motore',b:2,h:2,ans:'io',why:'Stai sorpassando un’unità a motore più lenta: chi sorpassa cede sempre, anche se è a vela (regola 13).'},
+ {me:'motore',ot:'nonGov',b:30,h:300,ans:'io',why:'Una nave che non governa (due fanali rossi in verticale, di giorno due palloni) ha la precedenza su tutte (regola 18).'}
+];
+const PREC_LAB={motore:'a motore',vela:'a vela',pesca:'intenta alla pesca',nonGov:'che non governa'};
+function boatSVG(x,y,h,kind,col,wind){
+  const mure=((wind-h+360)%360)<180?'dritta':'sinistra';
+  const sail=kind==='vela'?`<path d="M0 -4 L${mure==='dritta'?-10:10} 12" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`:'';
+  const mark=kind==='pesca'?`<circle cx="0" cy="2" r="4" fill="#fff"/>`:kind==='nonGov'?`<circle cx="0" cy="-3" r="3" fill="#fff"/><circle cx="0" cy="6" r="3" fill="#fff"/>`:'';
+  return `<g transform="translate(${x} ${y}) rotate(${h})"><path d="M0 -22 C9 -12 10 4 8 18 L-8 18 C-10 4 -9 -12 0 -22Z" fill="${col}" stroke="#222" stroke-width="1.2"/>${sail}${mark}<path d="M0 -26 L0 -44" stroke="${col}" stroke-width="2.5" marker-end="url(#ar)"/></g>`;
+}
+function precSVG(s){
+  const cx=160,cy=150,R=100, bx=cx+R*Math.sin(s.b*Math.PI/180), by=cy-R*Math.cos(s.b*Math.PI/180);
+  const W=s.wind??60; const wind=(s.me==='vela'||s.ot==='vela')?`<g transform="translate(44 46)"><g transform="rotate(${W})"><path d="M0 -20 L0 14" stroke="#333" stroke-width="3" marker-end="url(#ar)"/></g><text x="-18" y="40" font-size="12" fill="#333">vento</text></g>`:'';
+  return `<svg viewBox="0 0 320 300" width="100%" style="max-width:360px;background:#d8e8f3;border-radius:12px" role="img" aria-label="Situazione"><defs><marker id="ar" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#333"/></marker></defs>${wind}
+  ${boatSVG(cx,cy,0,s.me,'#1f4e9c',W)}<text x="${cx+16}" y="${cy+30}" font-size="13" font-weight="700" fill="#1f4e9c">Tu</text>${boatSVG(bx,by,s.h,s.ot,'#c0392b',W)}</svg>`;
+}
+const MAYDAY=['MAYDAY, MAYDAY, MAYDAY','Qui (THIS IS) seguito dal nome dell’unità ripetuto tre volte, con nominativo e MMSI','MAYDAY e nome dell’unità','Posizione (coordinate oppure rilevamento e distanza da un punto noto)','Natura del pericolo (incendio, falla, persona in mare…)','Tipo di assistenza richiesta','Persone a bordo e ogni altra informazione utile','Passo (OVER)'];
+function gmNew(){
+  if(gmTab==='bandiere'){ const f=FLAGS[Math.floor(Math.random()*FLAGS.length)]; const ask=Math.random()<.5?'lettera':'significato'; const opts=shuffle([f,...shuffle(FLAGS.filter(x=>x!==f&&x[0]!=='R')).slice(0,3)]); GM={k:gmTab,f,ask,opts:opts.map(o=>ask==='lettera'?o[0]+' · '+o[1]:o[3]),ok:ask==='lettera'?f[0]+' · '+f[1]:f[3]}; }
+  else if(gmTab==='fanali'){ const views=['prua','dritta','sinistra','poppa']; let v,w,sig; for(let k=0;k<30;k++){ v=CR_V[Math.floor(Math.random()*CR_V.length)]; w=views[Math.floor(Math.random()*4)]; sig=JSON.stringify(crLights(v,w)); if(crLights(v,w).length) break; }
+    const others=shuffle(CR_V.filter(x=>x!==v&&JSON.stringify(crLights(x,w))!==sig)).slice(0,3); GM={k:gmTab,v,w,opts:shuffle([v,...others]).map(x=>x.n),ok:v.n}; }
+  else if(gmTab==='boe'){ const b=BOE[Math.floor(Math.random()*BOE.length)]; GM={k:gmTab,b,opts:shuffle([b,...shuffle(BOE.filter(x=>x!==b)).slice(0,3)]).map(x=>x[1]),ok:b[1]}; }
+  else if(gmTab==='precedenze'){ const s=PREC[Math.floor(Math.random()*PREC.length)]; GM={k:gmTab,s,opts:['Cedo io','Cede l’altra unità','Accostiamo entrambe a dritta'],ok:{io:'Cedo io',lei:'Cede l’altra unità',dritta:'Accostiamo entrambe a dritta'}[s.ans]}; }
+  else { GM={k:gmTab,order:shuffle(MAYDAY.map((x,i)=>i)),picked:[]}; }
+  GM.score=GM.score||0;
+}
+function viewGames(){
+  stopTimer(); if(!GM||GM.k!==gmTab) gmNew();
+  let body='';
+  if(gmTab==='mayday'){
+    const done=GM.picked.length===MAYDAY.length;
+    body=`<div class="card stack"><p style="margin:0">Metti in ordine le parti del messaggio di soccorso via radio: tocca le righe nell’ordine giusto.</p>
+    <ol class="steps" style="font-size:15.5px">${GM.picked.map(i=>`<li>${esc(MAYDAY[i])}</li>`).join('')}</ol>
+    ${done?`<div class="note" style="border-color:var(--stbd)">Messaggio completo. Prima di trasmetterlo si sceglie il canale 16 (o si preme Distress sul VHF con DSC). Si parla lentamente e si ripete se non arriva risposta.</div>`:`<div class="stack" style="gap:8px">${GM.order.filter(i=>!GM.picked.includes(i)).map(i=>`<button class="btn ghost" style="text-align:left;justify-content:flex-start" data-act="gmPick" data-i="${i}">${esc(MAYDAY[i])}</button>`).join('')}</div>`}
+    ${GM.err?`<p style="margin:0;color:var(--port)">Non ancora: pensa a che cosa deve sapere per primo chi ascolta.</p>`:''}</div>`;
+  } else {
+    let fig='', q='';
+    if(gmTab==='bandiere'){ fig=flagSVG(GM.f[0],170); q=GM.ask==='lettera'?'Che bandiera è?':'Che cosa significa, issata da sola?'; }
+    else if(gmTab==='fanali'){ fig=`<div style="max-width:360px;width:100%">${crSVG(GM.v,GM.w,false)}</div>`; q=`Di notte vedi queste luci: ${CR_DESC[GM.w]}. Che unità è?`; }
+    else if(gmTab==='boe'){ fig=buoySVG(GM.b[0]); q='Che segnalamento è?'; }
+    else { const s=GM.s; fig=precSVG(s); q=`Tu sei ${PREC_LAB[s.me]}${s.meM?' con mure a '+s.meM:''}; l’altra unità è ${PREC_LAB[s.ot]}${s.otM?' con mure a '+s.otM:''}${s.sopra?(s.sopra==='io'?' e tu sei sopravvento':' ed è sopravvento a te'):''}. Chi deve manovrare?`; }
+    const ans=GM.ans;
+    body=`<div class="card stack"><div class="row" style="gap:22px;align-items:flex-start"><div style="flex:1;min-width:min(260px,100%);display:flex;justify-content:center">${fig}</div>
+      <div class="stack" style="flex:1;min-width:min(260px,100%)"><h2 style="margin:0">${esc(q)}</h2>${GM.opts.map(o=>{ const st=ans?(o===GM.ok?'border-color:var(--stbd);color:var(--stbd);font-weight:600':o===ans?'border-color:var(--port);color:var(--port)':'opacity:.6'):''; return `<button class="btn ghost" style="text-align:left;justify-content:flex-start;${st}" data-act="gmAns" data-o="${esc(o)}">${esc(o)}</button>`; }).join('')}
+      ${ans?`<div class="note">${ans===GM.ok?'<b>Esatto.</b> ':'<b>No.</b> '}${esc(gmTab==='bandiere'?GM.f[0]+' · '+GM.f[1]+': '+GM.f[3]:gmTab==='boe'?GM.b[1]+'. '+GM.b[2]:gmTab==='precedenze'?GM.s.why:GM.v.n+'. Regola '+GM.v.r+'.')}</div><div><button class="btn" data-act="gmNext">Avanti</button></div>`:''}</div></div></div>`;
+  }
+  view().innerHTML=`<div class="stack"><div><span class="eyebrow">Allenati giocando</span><h1 style="font-size:clamp(28px,4.4vw,40px)">Giochi</h1><p class="lead">Esercizi brevi per fissare quello che all’esame si riconosce a colpo d’occhio. Serie in corso: <b>${GM.streak||0}</b> risposte giuste di fila.</p></div>
+    <div class="tabs">${GM_TABS.map(t=>`<button class="tab" aria-pressed="${gmTab===t[0]}" data-act="gmTab" data-t="${t[0]}">${esc(t[1])}</button>`).join('')}</div>${body}</div>`;
+}
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-act]'); if(!t) return; const a=t.dataset.act;
+  if(a==='gmTab'){ const st=GM&&GM.streak; gmTab=t.dataset.t; gmNew(); GM.streak=st||0; viewGames(); }
+  else if(a==='gmAns'&&GM&&!GM.ans){ GM.ans=t.dataset.o; GM.streak=GM.ans===GM.ok?(GM.streak||0)+1:0; viewGames(); }
+  else if(a==='gmNext'){ const st=GM.streak; gmNew(); GM.streak=st; viewGames(); }
+  else if(a==='gmPick'){ const i=+t.dataset.i; if(i===GM.picked.length){ GM.picked.push(i); GM.err=false; if(GM.picked.length===MAYDAY.length) GM.streak=(GM.streak||0)+1; } else { GM.err=true; GM.streak=0; } viewGames(); }
+});
+Object.assign(VIEWS,{glossario:viewGloss,giochi:viewGames});
+
 /* ---------- capitoli dei libri (QR all'inizio di ogni capitolo: #cap-1-5, #cap-2-4, #cap-d1-3) ---------- */
 const CAP2={2:[{b:'base',r:7},{b:'sl'}],3:[{b:'base',t:'Navigazione cartografica ed elettronica'}],4:[{b:'sl',r2:4}],5:[{b:'sl',r2:5}],
   6:[{b:'base',t:'Navigazione cartografica ed elettronica'}],7:[{b:'base',t:'Meteorologia'}],8:[{b:'base',t:'Sicurezza della navigazione'}],
@@ -1532,8 +1956,8 @@ function svtHTML(){
 }
 function viewTools(){
   stopTimer();
-  const tabs=[['triangolo','Triangolo delle velocità'],['conv','Bussola ↔ vero'],['svt','Tempo, velocità, carburante']];
-  const body= toolTab==='triangolo'?triHTML(): toolTab==='conv'?convHTML(): svtHTML();
+  const tabs=[['triangolo','Triangolo delle velocità'],['conv','Bussola ↔ vero'],['svt','Tempo, velocità, carburante'],['rotta','Pianifica la rotta']];
+  const body= toolTab==='triangolo'?triHTML(): toolTab==='conv'?convHTML(): toolTab==='rotta'?plHTML(): svtHTML();
   view().innerHTML=`<div class="stack"><div><span class="eyebrow">Carteggio</span><h1 style="font-size:clamp(28px,4.4vw,40px)">Strumenti di calcolo</h1><p class="lead">Per controllare i conti dopo aver risolto l'esercizio sulla carta. All'esame si lavora con squadrette e compasso: questi strumenti servono a capire e verificare, non a sostituire il tracciamento.</p></div>
     <div class="tabs">${tabs.map(t=>`<button class="tab" aria-pressed="${toolTab===t[0]}" data-act="toolTab" data-t="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
     <div id="toolBody">${body}</div>
@@ -1759,7 +2183,11 @@ function numRefs(r){ return r.map(id=>BY[id]?`<button class="nref" data-act="num
 let numTab='numeri';
 function viewNumbers(){
   stopTimer();
-  const tabs=`<div class="tabs no-print">${[['numeri','Numeri da ricordare'],['schemi','Schemi']].map(t=>`<button class="tab" aria-pressed="${numTab===t[0]}" data-act="numTab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  const tabs=`<div class="tabs no-print">${[['numeri','Numeri da ricordare'],['schemi','Schemi'],['bandiere','Bandiere e Morse'],['estintori','Estintori']].map(t=>`<button class="tab" aria-pressed="${numTab===t[0]}" data-act="numTab" data-t="${t[0]}">${t[1]}</button>`).join('')}</div>`;
+  if(numTab==='bandiere'||numTab==='estintori'){
+    view().innerHTML=`<div class="stack"><div><span class="eyebrow">Schede di ripasso</span><h1 style="font-size:clamp(28px,4.4vw,40px)">${numTab==='bandiere'?'Bandiere del Codice internazionale':'Estintori a bordo'}</h1><p class="lead">${numTab==='bandiere'?'Le 26 bandiere, l’alfabeto fonetico della radio e il Morse.':'Quanti estintori servono e di che capacità, secondo l’unità e la potenza del motore.'}</p></div>${tabs}${numTab==='bandiere'?flagsHTML():extHTML()}</div>`;
+    return;
+  }
   if(numTab==='schemi'){
     view().innerHTML=`<div class="stack"><div class="row" style="align-items:flex-end"><div style="flex:1;min-width:min(260px,100%)"><span class="eyebrow">Schede di ripasso</span><h1 style="font-size:clamp(28px,4.4vw,40px)">Schemi</h1><p class="lead">I disegni che aiutano a fissare le domande più visive. Compaiono anche sotto la spiegazione delle domande collegate.</p></div><button class="btn ghost no-print" data-act="numPrint">Scarica da stampare</button></div>${tabs}${viewSchemes()}</div>`;
     return;

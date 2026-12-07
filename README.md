@@ -10,6 +10,7 @@ Simulatore dei quiz ministeriali per la patente nautica entro 12 miglia, senza a
 - Simulazioni d'esame con le regole della Commissione, anche in modalità «giorno dell'esame».
 - Spiegazione di ogni risposta con il rimando al capitolo del manuale.
 - Ripasso a intervalli, COLREG completa, strumenti di carteggio, numeri da ricordare, schemi, schede da stampare.
+- Glossario nautico con rimandi ai capitoli e alle domande, bandiere del Codice internazionale con Morse, scheda estintori, pianificatore di rotta a tappe, giochi (bandiere, fanali di notte, segnalamenti, precedenze, chiamata di soccorso).
 - Funziona anche senza rete e si può installare sul telefono come un'app.
 
 ## Fonti
